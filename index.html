@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>Google Calendar 甘特圖分析</title>
+
+<!-- Google Charts -->
+<script src="https://www.gstatic.com/charts/loader.js"></script>
+
+<style>
+    body{
+        margin:0;
+        padding:32px;
+        background:#f4f6fb;
+        font-family:"Noto Sans TC", sans-serif;
+        color:#222;
+    }
+
+    h1{
+        margin-bottom:8px;
+    }
+
+    .sub{
+        color:#666;
+        margin-bottom:28px;
+    }
+
+    .layout{
+        display:grid;
+        grid-template-columns: 2fr 1fr;
+        gap:24px;
+    }
+
+    .card{
+        background:#fff;
+        border-radius:20px;
+        padding:24px;
+        box-shadow:0 4px 16px rgba(0,0,0,0.08);
+    }
+
+    #chart_div{
+        width:100%;
+        height:500px;
+    }
+
+    .summary-item{
+        margin-bottom:20px;
+    }
+
+    .summary-title{
+        display:flex;
+        justify-content:space-between;
+        margin-bottom:8px;
+        font-size:14px;
+    }
+
+    .progress-bg{
+        width:100%;
+        height:18px;
+        background:#e7ebf3;
+        border-radius:999px;
+        overflow:hidden;
+    }
+
+    .progress{
+        height:100%;
+        border-radius:999px;
+        color:white;
+        font-size:11px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        font-weight:bold;
+    }
+
+    .meeting{ background:#4285F4; }
+    .design{ background:#FF7043; }
+    .coding{ background:#43A047; }
+    .review{ background:#8E24AA; }
+    .marketing{ background:#FB8C00; }
+
+    table{
+        width:100%;
+        border-collapse:collapse;
+        margin-top:24px;
+    }
+
+    th, td{
+        padding:12px;
+        border-bottom:1px solid #eee;
+        text-align:left;
+    }
+
+    th{
+        background:#fafafa;
+    }
+
+    @media(max-width:900px){
+        .layout{
+            grid-template-columns:1fr;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<h1>Google 日曆甘特圖</h1>
+<div class="sub">
+分析 Google Calendar 工作排程與工時佔比
+</div>
+
+<div class="layout">
+
+    <!-- 甘特圖 -->
+    <div class="card">
+
+        <h2>工作時程</h2>
+
+        <div id="chart_div"></div>
+
+    </div>
+
+    <!-- 右側統計 -->
+    <div class="card">
+
+        <h2>工時佔比</h2>
+
+        <div class="summary-item">
+            <div class="summary-title">
+                <span>會議</span>
+                <span>20%</span>
+            </div>
+
+            <div class="progress-bg">
+                <div class="progress meeting" style="width:20%">
+                    20%
+                </div>
+            </div>
+        </div>
+
+        <div class="summary-item">
+            <div class="summary-title">
+                <span>UI 設計</span>
+                <span>30%</span>
+            </div>
+
+            <div class="progress-bg">
+                <div class="progress design" style="width:30%">
+                    30%
+                </div>
+            </div>
+        </div>
+
+        <div class="summary-item">
+            <div class="summary-title">
+                <span>程式開發</span>
+                <span>35%</span>
+            </div>
+
+            <div class="progress-bg">
+                <div class="progress coding" style="width:35%">
+                    35%
+                </div>
+            </div>
+        </div>
+
+        <div class="summary-item">
+            <div class="summary-title">
+                <span>Review</span>
+                <span>10%</span>
+            </div>
+
+            <div class="progress-bg">
+                <div class="progress review" style="width:10%">
+                    10%
+                </div>
+            </div>
+        </div>
+
+        <div class="summary-item">
+            <div class="summary-title">
+                <span>行銷企劃</span>
+                <span>5%</span>
+            </div>
+
+            <div class="progress-bg">
+                <div class="progress marketing" style="width:5%">
+                    5%
+                </div>
+            </div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>工作</th>
+                    <th>工時</th>
+                    <th>比例</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td>會議</td>
+                    <td>4h</td>
+                    <td>20%</td>
+                </tr>
+
+                <tr>
+                    <td>UI 設計</td>
+                    <td>6h</td>
+                    <td>30%</td>
+                </tr>
+
+                <tr>
+                    <td>程式開發</td>
+                    <td>7h</td>
+                    <td>35%</td>
+                </tr>
+
+                <tr>
+                    <td>Review</td>
+                    <td>2h</td>
+                    <td>10%</td>
+                </tr>
+
+                <tr>
+                    <td>行銷企劃</td>
+                    <td>1h</td>
+                    <td>5%</td>
+                </tr>
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+<script>
+
+google.charts.load('current', {'packages':['gantt']});
+google.charts.setOnLoadCallback(drawChart);
+
+function drawChart() {
+
+    const data = new google.visualization.DataTable();
+
+    data.addColumn('string', 'Task ID');
+    data.addColumn('string', 'Task Name');
+    data.addColumn('string', 'Resource');
+    data.addColumn('date', 'Start Date');
+    data.addColumn('date', 'End Date');
+    data.addColumn('number', 'Duration');
+    data.addColumn('number', 'Percent Complete');
+    data.addColumn('string', 'Dependencies');
+
+    data.addRows([
+        [
+            'meeting',
+            '會議',
+            '工作',
+            new Date(2026, 4, 14, 9, 0),
+            new Date(2026, 4, 14, 13, 0),
+            null,
+            20,
+            null
+        ],
+
+        [
+            'design',
+            'UI 設計',
+            '工作',
+            new Date(2026, 4, 14, 13, 0),
+            new Date(2026, 4, 14, 19, 0),
+            null,
+            30,
+            null
+        ],
+
+        [
+            'coding',
+            '程式開發',
+            '工作',
+            new Date(2026, 4, 15, 9, 0),
+            new Date(2026, 4, 15, 16, 0),
+            null,
+            35,
+            null
+        ],
+
+        [
+            'review',
+            'Review',
+            '工作',
+            new Date(2026, 4, 15, 16, 0),
+            new Date(2026, 4, 15, 18, 0),
+            null,
+            10,
+            null
+        ],
+
+        [
+            'marketing',
+            '行銷企劃',
+            '工作',
+            new Date(2026, 4, 16, 10, 0),
+            new Date(2026, 4, 16, 11, 0),
+            null,
+            5,
+            null
+        ]
+    ]);
+
+    const options = {
+        height: 500,
+        gantt: {
+            trackHeight: 42,
+            criticalPathEnabled: false,
+            labelStyle: {
+                fontName: 'Noto Sans TC',
+                fontSize: 14
+            }
+        }
+    };
+
+    const chart = new google.visualization.Gantt(
+        document.getElementById('chart_div')
+    );
+
+    chart.draw(data, options);
+}
+
+</script>
+
+</body>
+</html>
